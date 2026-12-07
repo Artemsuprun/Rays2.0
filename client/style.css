@@ -1,0 +1,33 @@
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Page */
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #15171c;
+    font-family: Arial, sans-serif;
+}
+
+/* Main game canvas */
+#rays {
+    display: block;
+    background: #111111;
+
+    border: 1px solid #343943;
+    border-radius: 8px;
+
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
