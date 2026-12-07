@@ -1,4 +1,4 @@
-# Dot-Game
+# Rays2.0
 
 A browser-based multiplayer first-person game built using JavaScript, HTML Canvas, Node.js, and Socket.IO.
 
@@ -12,7 +12,7 @@ Rather than using a traditional 3D rendering engine, the game uses mathematical 
 
 A Node.js server powered by Socket.IO manages multiplayer connections and synchronizes player positions between connected clients.
 
-![Image of Dot-Game gameplay.](img/r1.PNG)
+![Image of Rays2.0 gameplay.](img/r1.PNG)
 
 ## Features
 
