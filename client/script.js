@@ -128,6 +128,97 @@ class Multiplayer {
 }
 
 
+// Chat
+// Handles the in-game multiplayer chat interface.
+class Chat {
+  constructor(socket) {
+    this.socket = socket;
+
+    this.messages = document.getElementById("chat-messages");
+    this.form = document.getElementById("chat-form");
+    this.input = document.getElementById("chat-input");
+
+    if (!this.messages || !this.form || !this.input) {
+      throw new Error("Chat interface elements were not found.");
+    }
+
+    // Bind callbacks so they can be removed later.
+    this.handleSubmit = this.handleSubmit.bind(this);
+    this.handleMessage = this.handleMessage.bind(this);
+    this.handleInputKeyDown = this.handleInputKeyDown.bind(this);
+
+    this.setupEvents();
+  }
+
+  // Register chat event listeners.
+  setupEvents() {
+    this.form.addEventListener("submit", this.handleSubmit);
+
+    this.input.addEventListener(
+      "keydown",
+      this.handleInputKeyDown
+    );
+
+    this.socket.on("chatMessage", this.handleMessage);
+  }
+
+  // Send a message to the server.
+  handleSubmit(event) {
+    event.preventDefault();
+
+    const message = this.input.value.trim();
+
+    if (!message || !this.socket.connected)
+      return;
+
+    this.socket.emit("chatMessage", message);
+
+    this.input.value = "";
+  }
+
+  // Handle incoming messages.
+  handleMessage(data) {
+    const messageElement = document.createElement("div");
+    messageElement.className = "chat-message";
+
+    const usernameElement = document.createElement("span");
+    usernameElement.className = "chat-username";
+    usernameElement.textContent = data.username + ":";
+
+    const textElement = document.createElement("span");
+    textElement.className = "chat-text";
+    textElement.textContent = " " + data.message;
+
+    messageElement.appendChild(usernameElement);
+    messageElement.appendChild(textElement);
+
+    this.messages.appendChild(messageElement);
+
+    // Automatically scroll to the newest message.
+    this.messages.scrollTop = this.messages.scrollHeight;
+  }
+
+  // Escape removes focus from the chat input.
+  handleInputKeyDown(event) {
+    if (event.key === "Escape") {
+      this.input.blur();
+    }
+  }
+
+  // Clean up event listeners.
+  destroy() {
+    this.form.removeEventListener("submit", this.handleSubmit);
+
+    this.input.removeEventListener(
+      "keydown",
+      this.handleInputKeyDown
+    );
+
+    this.socket.off("chatMessage", this.handleMessage);
+  }
+}
+
+
 // This part of the program is very similar to another program I've made, called Rays.
 // I'm reusing the code from that program to save time and effort.
 
@@ -135,12 +226,13 @@ class Multiplayer {
 // Game
 // Coordinates input, updates, rendering, and the game loop.
 class Game {
-  constructor(player, world, raycaster, sceneView, multiplayer) {
+  constructor(player, world, raycaster, sceneView, multiplayer, chat) {
     this.player = player;
     this.world = world;
     this.raycaster = raycaster;
     this.sceneView = sceneView;
     this.multiplayer = multiplayer;
+    this.chat = chat;
 
     this.keys = new Set();
     this.handledKeys = new Set([
@@ -171,6 +263,14 @@ class Game {
 
   // Handles keydown events and adds the key to the set of pressed keys.
   handleKeyDown(event) {
+    // Don't process game controls while typing.
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select, [contenteditable='true']")
+    ) {
+      return;
+    }
+
     const key = event.key.toLowerCase();
 
     if (!this.handledKeys.has(key)) return;
@@ -262,6 +362,7 @@ class Game {
   destroy() {
     this.stop();
 
+    this.chat.destroy();
     this.multiplayer.destroy();
 
     document.removeEventListener(
@@ -507,10 +608,32 @@ class Raycaster {
           continue;
       }
 
+      // Draw the sprite.
       ctx.fillStyle = sprite.color;
       ctx.beginPath();
       ctx.arc(screenX, top + spriteHeight / 2, spriteWidth / 2, 0, Math.PI * 2);
       ctx.fill();
+
+      // Draw the username above the sprite.
+      if (sprite.username) {
+        ctx.save();
+
+        ctx.fillStyle = "white";
+        ctx.font = "14px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+
+        ctx.shadowColor = "black";
+        ctx.shadowBlur = 4;
+
+        ctx.fillText(
+          sprite.username,
+          screenX,
+          top - 5
+        );
+
+        ctx.restore();
+      }
     }
   }
 
@@ -718,25 +841,6 @@ class Sprite {
     this.color = color;
     this.size = size;
   }
-
-  draw(ctx) {
-    ctx.save();
-
-    ctx.fillStyle = this.color;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size / 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Draw the username above the sprite if it exists.
-    if (this.username) {
-      ctx.fillStyle = "white";
-      ctx.font = "12px Arial";
-      ctx.textAlign = "center";
-      ctx.fillText(this.username, this.x, this.y - this.size);
-    }
-
-    ctx.restore();
-  }
 }
 
 
@@ -835,13 +939,17 @@ const multiplayer = new Multiplayer(
   username
 );
 
+// setup chat
+const chat = new Chat(multiplayer.socket);
+
 // Initialize game.
 const game = new Game(
   player,
   world,
   raycaster,
   sceneView,
-  multiplayer
+  multiplayer,
+  chat
 );
 
 game.start();

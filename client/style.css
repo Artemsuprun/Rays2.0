@@ -21,6 +21,17 @@ body {
     font-family: Arial, sans-serif;
 }
 
+/* Main game container */
+#game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 /* Main game canvas */
 #rays {
     display: block;
@@ -30,4 +41,157 @@ body {
     border-radius: 8px;
 
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Chat panel */
+#chat-panel {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+
+    width: 320px;
+    height: 260px;
+
+    display: flex;
+    flex-direction: column;
+
+    color: white;
+
+    /* Transparent glass effect */
+    background: rgba(20, 24, 32, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+
+    overflow: hidden;
+    z-index: 10;
+}
+
+/* Chat header */
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 10px 12px;
+
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chat-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.chat-status {
+    color: #55d68b;
+    font-size: 11px;
+}
+
+/* Message container */
+#chat-messages {
+    flex: 1;
+
+    padding: 10px;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    font-size: 13px;
+    overflow-wrap: anywhere;
+
+    /* Subtle scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.25) transparent;
+}
+
+.chat-message {
+    line-height: 1.4;
+}
+
+.chat-username {
+    color: #65b5ff;
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.chat-text {
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.system-message {
+    color: rgba(255, 255, 255, 0.55);
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* Chat input */
+#chat-form {
+    display: flex;
+    gap: 6px;
+
+    padding: 9px;
+
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#chat-input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 9px;
+
+    color: white;
+    background: rgba(255, 255, 255, 0.08);
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 5px;
+
+    outline: none;
+}
+
+#chat-input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+#chat-input:focus {
+    border-color: rgba(101, 181, 255, 0.8);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Send button */
+#chat-form button {
+    padding: 8px 12px;
+
+    color: white;
+    background: rgba(40, 120, 199, 0.85);
+
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#chat-form button:hover {
+    background: #358de0;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    #chat-panel {
+        width: min(280px, calc(100vw - 30px));
+        height: 220px;
+
+        bottom: 15px;
+        left: 15px;
+    }
 }

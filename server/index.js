@@ -98,6 +98,39 @@ io.on('connection', (socket) => {
         player.y = y;
     });
 
+    // Handle chat messages
+    socket.on('chatMessage', (rawMessage) => {
+        // Only active players can chat
+        if (!socket.data.isActive)
+            return;
+
+        const player = activePlayers.get(socket.id);
+
+        if (!player)
+            return;
+
+        // Validate message type.
+        if (typeof rawMessage !== 'string')
+            return;
+        const message = rawMessage.trim();
+        // Reject empty or large messages.
+        if (message.length === 0 || message.length > 200)
+            return;
+
+        const now = Date.now()
+        // A simple rate limiter.
+        if (now - (socket.data.lastChatMessage || 0) < 500)
+            return;
+        socket.data.lastChatMessage = now
+
+        // Broadcast the message to everyone..
+        io.emit('chatMessage', {
+            username: player.username,
+            message: message,
+            timeStamp: now
+        })
+    });
+
     // Handle the 'disconnect' event when a player leaves the game
     socket.on('disconnect', () => {
         // Prevent duplicate disconnect handling

@@ -11,6 +11,23 @@
     <main id="game-container">
       <!-- Game canvas -->
       <canvas id="rays"></canvas>
+
+      <!-- Chat -->
+      <aside id="chat-panel">
+        <header class="chat-header">
+          <h2>Global Chat</h2>
+          <!--<span class="chat-status">Online</span> Add this later-->
+        </header>
+
+        <div id="chat-messages" role="log" aria-live="polite">
+          <p class="system-message">Welcome to the game!</p>
+        </div>
+
+        <form id="chat-form">
+          <input type="text" id="chat-input" placeholder="Type a message..." maxlength="200" autocomplete="off" aria-label="Chat message">
+          <button type="submit">Send</button>
+        </form>
+      </aside>
     </main>
     
     <!-- Socket.IO client -->
